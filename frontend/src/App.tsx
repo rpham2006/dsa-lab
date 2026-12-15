@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import { AlgorithmsProvider } from './AlgorithmsContext.tsx'
 import { AuthProvider, useAuth } from './AuthContext.tsx'
+import { DashboardPage } from './pages/DashboardPage.tsx'
 import { AlgorithmPage } from './pages/AlgorithmPage.tsx'
 import { AuthPage } from './pages/AuthPage.tsx'
 import { Home } from './pages/Home.tsx'
@@ -13,6 +14,7 @@ function Nav() {
     <nav aria-label="Account">
       {user ? (
         <>
+          <Link to="/dashboard">Dashboard</Link>
           <span className="who">{user.email}</span>
           <button onClick={() => void logout()}>Log out</button>
         </>
@@ -38,6 +40,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/algorithms/:id" element={<AlgorithmPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/quiz/:id" element={<QuizPage />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/register" element={<AuthPage mode="register" />} />

@@ -11,6 +11,7 @@ from .algorithms_api import router as algorithms_router
 from .auth_api import router as auth_router
 from .config import Settings, load_settings
 from .db import make_engine, make_sessionmaker
+from .progress_api import router as progress_router
 from .quiz_api import router as quiz_router
 from .security import RateLimiter
 
@@ -58,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(algorithms_router)
     app.include_router(auth_router)
     app.include_router(quiz_router)
+    app.include_router(progress_router)
     return app
 
 

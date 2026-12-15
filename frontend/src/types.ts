@@ -58,3 +58,21 @@ export interface AnswerResult {
   next_step: Step
   recorded: boolean
 }
+
+export interface ProgressRow {
+  id: string
+  name: string
+  topic: string
+  viewed: boolean
+  attempts: number
+  correct: number
+  accuracy: number | null
+  mastered: boolean
+}
+
+export interface Progress {
+  algorithms: ProgressRow[]
+  totals: { algorithms: number; viewed: number; mastered: number; attempts: number; correct: number; accuracy: number | null }
+  weak_spots: string[]
+  recent: { algorithm: string; name: string; correct: boolean; when: string }[]
+}

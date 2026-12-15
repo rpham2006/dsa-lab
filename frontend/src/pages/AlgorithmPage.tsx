@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { runAlgorithm } from '../api.ts'
+import { markViewed, runAlgorithm } from '../api.ts'
 import { useAlgorithms } from '../AlgorithmsContext.tsx'
+import { useAuth } from '../AuthContext.tsx'
 import { ArrayInput } from '../components/ArrayInput.tsx'
 import { GraphInput } from '../components/GraphInput.tsx'
 import { OpsInput } from '../components/OpsInput.tsx'
@@ -34,6 +35,8 @@ function Runner({ algorithm }: { algorithm: AlgorithmInfo }) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const started = useRef(false)
+  const { user } = useAuth()
+  const reported = useRef(false)
 
   const run = useCallback(
     async (input: Record<string, unknown>) => {
@@ -58,6 +61,15 @@ function Runner({ algorithm }: { algorithm: AlgorithmInfo }) {
     void run(algorithm.default_input)
   }, [algorithm, run])
 
+  // Reaching the last step counts as watching it. Saved once per visit, and only for logged-in learners.
+  const finished = useCallback(() => {
+    if (!user || reported.current) return
+    reported.current = true
+    markViewed(algorithm.id).catch(() => {
+      reported.current = false
+    })
+  }, [user, algorithm.id])
+
   return (
     <div>
       <h1>{algorithm.name}</h1>
@@ -67,7 +79,7 @@ function Runner({ algorithm }: { algorithm: AlgorithmInfo }) {
       </p>
       <InputEditor algorithm={algorithm} busy={busy} onRun={run} />
       {error && <p role="alert" className="error">{error}</p>}
-      {steps && <Player key={runId} steps={steps} />}
+      {steps && <Player key={runId} steps={steps} onFinished={finished} />}
     </div>
   )
 }

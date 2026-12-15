@@ -1,4 +1,4 @@
-import type { AlgorithmInfo, AnswerResult, Question, RunResult } from './types.ts'
+import type { AlgorithmInfo, AnswerResult, Progress, Question, RunResult } from './types.ts'
 
 export class ApiError extends Error {
   status: number
@@ -43,3 +43,7 @@ export const startQuiz = (algorithm: string) => request<Question>('/api/quiz/sta
 
 export const answerQuiz = (token: string, choice: number) =>
   request<AnswerResult>('/api/quiz/answer', { method: 'POST', body: { token, choice } })
+
+export const fetchProgress = () => request<Progress>('/api/progress')
+
+export const markViewed = (algorithm: string) => request<void>(`/api/progress/viewed/${algorithm}`, { method: 'POST' })
