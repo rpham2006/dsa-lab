@@ -4,8 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from . import hashing, linear, searching, sorting, trees
-from .inputs import parse_ops, parse_target, parse_values
+from . import graphs, hashing, linear, searching, sorting, trees
+from .inputs import Graph, parse_graph, parse_ops, parse_target, parse_values
 from .trace import Recorder
 
 
@@ -22,12 +22,13 @@ class Algorithm:
     default_input: dict[str, Any]
     run: Callable[[Any], list[dict[str, Any]]]
     ops: dict[str, bool] | None = None  # operation name -> takes a value (structures only)
+    graph: dict[str, Any] | None = None  # what the graph editor should offer (graphs only)
 
     def info(self) -> dict[str, Any]:
         return {
             "id": self.id, "name": self.name, "topic": self.topic, "kind": self.kind,
             "input_kind": self.input_kind, "description": self.description,
-            "time": self.time, "space": self.space, "default_input": self.default_input, "ops": self.ops,
+            "time": self.time, "space": self.space, "default_input": self.default_input, "ops": self.ops, "graph": self.graph,
         }
 
 
@@ -54,6 +55,19 @@ def ops_runner(kind: str, allowed: dict[str, bool],
         trace(parse_ops(params, allowed), rec)
         return rec.steps
     return run
+
+
+def graph_algorithm(id: str, name: str, description: str, time: str, trace: Callable[[Graph, Recorder], None],
+                    default_input: dict[str, Any], weighted: bool = False, directed: bool | None = None) -> Algorithm:
+    needs_start = trace is not graphs.topological_sort
+
+    def run(params: Any) -> list[dict[str, Any]]:
+        rec = Recorder("graph")
+        trace(parse_graph(params, directed=directed, needs_start=needs_start), rec)
+        return rec.steps
+
+    options = {"weighted": weighted, "directed": "choose" if directed is None else "always", "needs_start": needs_start}
+    return Algorithm(id, name, "Graphs", "graph", "graph", description, time, "O(V)", default_input, run, graph=options)
 
 
 def structure(id: str, name: str, kind: str, description: str, time: str, space: str,
@@ -127,4 +141,23 @@ ALGORITHMS: dict[str, Algorithm] = {a.id: a for a in [
               {"insert": True, "extract_min": False},
               [v("insert", 7), v("insert", 3), v("insert", 9), v("insert", 1), {"op": "extract_min"}],
               trees.min_heap),
+    graph_algorithm("bfs", "Breadth-first search",
+                    "Explore a graph level by level, visiting all the neighbours of a node before going further out.",
+                    "O(V + E)", graphs.bfs, {"nodes": list("ABCDEF"), "start": "A",
+                    "edges": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["C", "E"], ["D", "F"]], "directed": False}),
+    graph_algorithm("dfs", "Depth-first search",
+                    "Follow one path as deep as it goes, then back up and try the next branch.",
+                    "O(V + E)", graphs.dfs, {"nodes": list("ABCDEF"), "start": "A",
+                    "edges": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["C", "E"], ["D", "F"]], "directed": False}),
+    graph_algorithm("dijkstra", "Dijkstra's shortest path",
+                    "Find the cheapest route from one node to every other node, always finishing the closest node next.",
+                    "O(V²) here; O((V + E) log V) with a heap", graphs.dijkstra,
+                    {"nodes": list("ABCDEF"), "start": "A", "directed": False,
+                     "edges": [["A", "B", 4], ["A", "C", 2], ["B", "C", 1], ["B", "D", 5], ["C", "D", 8],
+                               ["C", "E", 10], ["D", "E", 2], ["D", "F", 6], ["E", "F", 3]]}, weighted=True),
+    graph_algorithm("topological-sort", "Topological sort",
+                    "Put the nodes of a directed graph in an order where every arrow points forwards, like course prerequisites.",
+                    "O(V + E)", graphs.topological_sort,
+                    {"nodes": list("ABCDEF"), "directed": True,
+                     "edges": [["A", "C"], ["B", "C"], ["C", "D"], ["B", "E"], ["D", "F"], ["E", "F"]]}, directed=True),
 ]}

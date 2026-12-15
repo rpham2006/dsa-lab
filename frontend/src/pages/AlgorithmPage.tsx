@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { runAlgorithm } from '../api.ts'
 import { useAlgorithms } from '../AlgorithmsContext.tsx'
 import { ArrayInput } from '../components/ArrayInput.tsx'
+import { GraphInput } from '../components/GraphInput.tsx'
 import { OpsInput } from '../components/OpsInput.tsx'
 import { Player } from '../components/Player.tsx'
 import type { AlgorithmInfo, Step } from '../types.ts'
@@ -14,6 +15,17 @@ export function AlgorithmPage() {
   if (loading) return <p>Loading…</p>
   if (!algorithm) return <p role="alert" className="error">We do not have that algorithm.</p>
   return <Runner key={algorithm.id} algorithm={algorithm} />
+}
+
+function InputEditor(props: { algorithm: AlgorithmInfo; busy: boolean; onRun: (input: Record<string, unknown>) => void }) {
+  switch (props.algorithm.input_kind) {
+    case 'ops':
+      return <OpsInput {...props} />
+    case 'graph':
+      return <GraphInput {...props} />
+    default:
+      return <ArrayInput {...props} />
+  }
 }
 
 function Runner({ algorithm }: { algorithm: AlgorithmInfo }) {
@@ -51,11 +63,7 @@ function Runner({ algorithm }: { algorithm: AlgorithmInfo }) {
       <h1>{algorithm.name}</h1>
       <p className="lead">{algorithm.description}</p>
       <p className="facts">Time: {algorithm.time} · Extra space: {algorithm.space}</p>
-      {algorithm.input_kind === 'ops' ? (
-        <OpsInput algorithm={algorithm} busy={busy} onRun={run} />
-      ) : (
-        <ArrayInput algorithm={algorithm} busy={busy} onRun={run} />
-      )}
+      <InputEditor algorithm={algorithm} busy={busy} onRun={run} />
       {error && <p role="alert" className="error">{error}</p>}
       {steps && <Player key={runId} steps={steps} />}
     </div>

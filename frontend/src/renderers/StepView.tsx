@@ -1,5 +1,6 @@
 import type { Step } from '../types.ts'
 import { ArrayView } from './ArrayView.tsx'
+import { GraphView } from './GraphView.tsx'
 import { HashView } from './HashView.tsx'
 import { LinearView } from './LinearView.tsx'
 import { HeapView, TreeView } from './TreeView.tsx'
@@ -13,6 +14,7 @@ export const LEGENDS: Record<string, string[]> = {
   hash: ['hash', 'found', 'new', 'removed'],
   tree: ['visit', 'found', 'new'],
   heap: ['compare', 'swap', 'new', 'min'],
+  graph: ['current', 'frontier', 'visited', 'cycle'],
 }
 
 function Drawing({ step }: { step: Step }) {
@@ -27,6 +29,8 @@ function Drawing({ step }: { step: Step }) {
       return <TreeView step={step} label="tree" />
     case 'heap':
       return <HeapView step={step} />
+    case 'graph':
+      return <GraphView step={step} />
     default:
       return <ArrayView step={step} />
   }

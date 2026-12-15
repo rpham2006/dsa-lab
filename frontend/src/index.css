@@ -116,4 +116,22 @@ input, select, textarea { padding: 0.4rem 0.5rem; border: 1px solid var(--line);
 .op-list { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style-position: inside; }
 .op-list li { display: flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.3rem 0.2rem 0.6rem; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; font-size: 0.9rem; }
 .op-list button { padding: 0 0.45rem; border-radius: 999px; }
+[data-mark='current'] .bar { background: var(--visit); } [data-mark='frontier'] .bar { background: var(--range); }
+[data-mark='visited'] .bar { background: var(--sorted); } [data-mark='cycle'] .bar { background: var(--removed); }
+.chip[data-mark='current'] { background: var(--visit); } .chip[data-mark='frontier'] { background: var(--range); }
+.chip[data-mark='visited'] { background: var(--sorted); color: #fff; } .chip[data-mark='cycle'] { background: var(--removed); color: #fff; }
+.graph { width: 100%; max-width: 26rem; height: auto; display: block; margin: 0 auto; }
+.graph .edge line { stroke: #98a2b3; stroke-width: 2; }
+.graph .edge.active line { stroke: #d9822b; stroke-width: 4; }
+.graph .arrow-head { fill: #98a2b3; }
+.graph .weight { font-size: 12px; fill: var(--text); font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.graph-node circle { fill: #e4e8ef; stroke: var(--text); stroke-width: 2; }
+.graph-node text { font-weight: 700; font-size: 14px; }
+.graph-node[data-mark='current'] circle { fill: var(--visit); } .graph-node[data-mark='frontier'] circle { fill: var(--range); }
+.graph-node[data-mark='visited'] circle { fill: var(--sorted); } .graph-node[data-mark='visited'] text { fill: #fff; }
+.graph-node[data-mark='cycle'] circle { fill: var(--removed); }
+.aux { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.5rem 0 0; }
+.aux dt { font-size: 0.75rem; color: var(--muted); } .aux dd { margin: 0; font-weight: 600; font-family: ui-monospace, monospace; }
+.graph-form textarea { font: inherit; min-width: 14rem; }
+.graph-form .check { flex-direction: row; align-items: center; gap: 0.4rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

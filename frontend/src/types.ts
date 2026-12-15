@@ -19,6 +19,7 @@ export interface AlgorithmInfo {
   space: string
   default_input: Record<string, unknown>
   ops: Record<string, boolean> | null
+  graph: { weighted: boolean; directed: 'choose' | 'always'; needs_start: boolean } | null
 }
 
 export interface RunResult {
@@ -30,4 +31,12 @@ export interface RunResult {
 export interface TreeData {
   root: number | null
   nodes: { id: number; value: number; left: number | null; right: number | null }[]
+}
+
+export interface GraphData {
+  nodes: string[]
+  edges: { from: string; to: string; weight: number }[]
+  directed: boolean
+  weighted: boolean
+  aux: Record<string, string[] | Record<string, number | null>>
 }
