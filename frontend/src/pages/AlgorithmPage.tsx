@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { runAlgorithm } from '../api.ts'
 import { useAlgorithms } from '../AlgorithmsContext.tsx'
 import { ArrayInput } from '../components/ArrayInput.tsx'
@@ -62,7 +62,9 @@ function Runner({ algorithm }: { algorithm: AlgorithmInfo }) {
     <div>
       <h1>{algorithm.name}</h1>
       <p className="lead">{algorithm.description}</p>
-      <p className="facts">Time: {algorithm.time} · Extra space: {algorithm.space}</p>
+      <p className="facts">
+        Time: {algorithm.time} · Extra space: {algorithm.space} · <Link to={`/quiz/${algorithm.id}`}>Quiz me on this</Link>
+      </p>
       <InputEditor algorithm={algorithm} busy={busy} onRun={run} />
       {error && <p role="alert" className="error">{error}</p>}
       {steps && <Player key={runId} steps={steps} />}

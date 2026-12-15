@@ -138,4 +138,11 @@ input, select, textarea { padding: 0.4rem 0.5rem; border: 1px solid var(--line);
 .auth { max-width: 24rem; display: flex; flex-direction: column; gap: 0.9rem; }
 .auth label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; color: var(--muted); }
 .auth small { color: var(--muted); }
+.prompt { margin: 1.25rem 0 0.5rem; font-size: 1.15rem; }
+.choices { display: flex; flex-direction: column; gap: 0.5rem; max-width: 32rem; }
+.choices button { text-align: left; font-family: ui-monospace, monospace; }
+.choices button[data-state='right'] { background: #dff3df; border-color: var(--found); opacity: 1; }
+.choices button[data-state='wrong'] { background: #fbdcd7; border-color: var(--removed); opacity: 1; }
+.result { margin-top: 1rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.result .right { color: #1a7a43; font-weight: 600; } .result .wrong { color: #b3261e; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

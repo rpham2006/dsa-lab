@@ -1,4 +1,4 @@
-import type { AlgorithmInfo, RunResult } from './types.ts'
+import type { AlgorithmInfo, AnswerResult, Question, RunResult } from './types.ts'
 
 export class ApiError extends Error {
   status: number
@@ -38,3 +38,8 @@ export const sendCredentials = (mode: 'login' | 'register', email: string, passw
   request<{ user: User }>(`/api/auth/${mode}`, { method: 'POST', body: { email, password } })
 
 export const sendLogout = () => request<void>('/api/auth/logout', { method: 'POST' })
+
+export const startQuiz = (algorithm: string) => request<Question>('/api/quiz/start', { method: 'POST', body: { algorithm } })
+
+export const answerQuiz = (token: string, choice: number) =>
+  request<AnswerResult>('/api/quiz/answer', { method: 'POST', body: { token, choice } })

@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 export const BASE_DELAY_MS = 900
 
 /** Step-through state: which step is showing, and whether it is playing by itself. */
-export function usePlayer(stepCount: number) {
+export function usePlayer(stepCount: number, startAt = 0) {
   const last = Math.max(stepCount - 1, 0)
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(startAt)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
 

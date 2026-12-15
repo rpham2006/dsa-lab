@@ -40,3 +40,21 @@ export interface GraphData {
   weighted: boolean
   aux: Record<string, string[] | Record<string, number | null>>
 }
+
+export interface Question {
+  token: string
+  algorithm: string
+  kind: string
+  type: string
+  prompt: string
+  choices: string[]
+  steps: Step[]
+}
+
+export interface AnswerResult {
+  correct: boolean
+  answer: number
+  explanation: string
+  next_step: Step
+  recorded: boolean
+}

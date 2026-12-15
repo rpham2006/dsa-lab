@@ -9,10 +9,12 @@ interface Props {
   steps: Step[]
   /** Called once when the learner reaches the final step. */
   onFinished?: () => void
+  /** Which step to show first. Quizzes start on the step the question is about. */
+  startAt?: number
 }
 
-export function Player({ steps, onFinished }: Props) {
-  const player = usePlayer(steps.length)
+export function Player({ steps, onFinished, startAt }: Props) {
+  const player = usePlayer(steps.length, startAt)
   const step = steps[player.index]
 
   // The final step is when we count the algorithm as watched.
