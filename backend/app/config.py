@@ -17,6 +17,7 @@ class Settings:
     cookie_secure: bool
     allowed_origins: tuple[str, ...]
     session_days: int = 14
+    frontend_dir: Path | None = None  # built website to serve; None means API only
 
 
 def normalize_database_url(url: str) -> str:
@@ -25,6 +26,11 @@ def normalize_database_url(url: str) -> str:
         if url.startswith(prefix):
             return "postgresql+psycopg://" + url[len(prefix):]
     return url
+
+
+def default_frontend_dir() -> Path | None:
+    built = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+    return built if built.is_dir() else None
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
@@ -37,4 +43,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         secret_key=env.get("SECRET_KEY") or secrets.token_hex(32),
         cookie_secure=env.get("COOKIE_SECURE", "false").lower() == "true",
         allowed_origins=tuple(origins),
+        frontend_dir=Path(env["FRONTEND_DIR"]) if env.get("FRONTEND_DIR") else default_frontend_dir(),
     )

@@ -32,3 +32,19 @@ Open http://localhost:5174. The dev server forwards `/api` to the backend on por
 | `SECRET_KEY` | Signs quiz questions. Set it in production | random on each start |
 | `COOKIE_SECURE` | `true` when served over HTTPS | `false` |
 | `ALLOWED_ORIGINS` | Extra origins allowed to post, comma separated | none |
+
+## Quizzes and progress
+
+Each algorithm page has a "Quiz me on this" link. Guests are graded but nothing is saved. Logged-in learners get their answers recorded and see a dashboard with watched algorithms, accuracy, mastered topics and weak spots.
+
+## Deploying
+
+The Dockerfile builds the website and serves it from the API on port 8000. Set these on the host (never commit them):
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres URL (`postgres://` is accepted) |
+| `SECRET_KEY` | Long random string; signs quiz tokens |
+| `COOKIE_SECURE` | `true` when served over HTTPS |
+
+Migrations run on start. See `DESIGN.md` for the reasoning behind the main choices and `.env.example` for local use.
