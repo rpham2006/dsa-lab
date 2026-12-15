@@ -1,0 +1,74 @@
+"""The list of algorithms the site offers, and how to run each one."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+from . import searching, sorting
+from .inputs import parse_target, parse_values
+from .trace import Recorder
+
+
+@dataclass(frozen=True)
+class Algorithm:
+    id: str
+    name: str
+    topic: str
+    kind: str
+    input_kind: str
+    description: str
+    time: str
+    space: str
+    default_input: dict[str, Any]
+    run: Callable[[Any], list[dict[str, Any]]]
+
+    def info(self) -> dict[str, Any]:
+        return {
+            "id": self.id, "name": self.name, "topic": self.topic, "kind": self.kind,
+            "input_kind": self.input_kind, "description": self.description,
+            "time": self.time, "space": self.space, "default_input": self.default_input,
+        }
+
+
+def sort_runner(trace: Callable[[list[int], Recorder], None]) -> Callable[[Any], list[dict[str, Any]]]:
+    def run(params: Any) -> list[dict[str, Any]]:
+        rec = Recorder("array")
+        trace(parse_values(params), rec)
+        return rec.steps
+    return run
+
+
+def search_runner(trace: Callable[[list[int], int, Recorder], None]) -> Callable[[Any], list[dict[str, Any]]]:
+    def run(params: Any) -> list[dict[str, Any]]:
+        rec = Recorder("array")
+        trace(parse_values(params), parse_target(params), rec)
+        return rec.steps
+    return run
+
+
+UNSORTED = {"values": [5, 2, 9, 1, 7, 3]}
+SORTED = {"values": [1, 3, 5, 7, 9, 11, 13], "target": 9}
+
+ALGORITHMS: dict[str, Algorithm] = {a.id: a for a in [
+    Algorithm("bubble-sort", "Bubble sort", "Sorting", "array", "array",
+              "Compare neighbours and swap them when they are out of order. The biggest items bubble to the end.",
+              "O(n²)", "O(1)", UNSORTED, sort_runner(sorting.bubble_sort)),
+    Algorithm("insertion-sort", "Insertion sort", "Sorting", "array", "array",
+              "Grow a sorted part on the left by sliding each new item back to where it belongs.",
+              "O(n²)", "O(1)", UNSORTED, sort_runner(sorting.insertion_sort)),
+    Algorithm("selection-sort", "Selection sort", "Sorting", "array", "array",
+              "Find the smallest item in the rest of the list and swap it to the front.",
+              "O(n²)", "O(1)", UNSORTED, sort_runner(sorting.selection_sort)),
+    Algorithm("merge-sort", "Merge sort", "Sorting", "array", "array",
+              "Split the list in half, sort each half, then merge the two sorted halves.",
+              "O(n log n)", "O(n)", UNSORTED, sort_runner(sorting.merge_sort)),
+    Algorithm("quick-sort", "Quick sort", "Sorting", "array", "array",
+              "Pick a pivot, put smaller items before it and bigger after it, then sort each side.",
+              "O(n log n) on average, O(n²) worst", "O(log n)", UNSORTED, sort_runner(sorting.quick_sort)),
+    Algorithm("linear-search", "Linear search", "Searching", "array", "search",
+              "Check each item in order until you find the one you want.",
+              "O(n)", "O(1)", {"values": [4, 8, 15, 16, 23, 42], "target": 23}, search_runner(searching.linear_search)),
+    Algorithm("binary-search", "Binary search", "Searching", "array", "search",
+              "On sorted data, look at the middle and throw away the half that cannot hold the answer.",
+              "O(log n)", "O(1)", SORTED, search_runner(searching.binary_search)),
+]}

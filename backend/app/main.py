@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from . import models  # noqa: F401  (registers the tables on Base.metadata)
+from .algorithms_api import router as algorithms_router
 from .config import Settings, load_settings
 from .db import make_engine, make_sessionmaker
 
@@ -41,6 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(algorithms_router)
     return app
 
 
