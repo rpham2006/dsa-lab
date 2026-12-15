@@ -1,11 +1,5 @@
 import type { Step } from '../types.ts'
-
-/** Mark names, in the order that decides which colour wins when an item has several. */
-export const MARK_ORDER = ['found', 'swap', 'compare', 'pivot', 'min', 'write', 'sorted', 'range'] as const
-
-export function markFor(index: number, marks: Step['marks']): string {
-  return MARK_ORDER.find((name) => marks[name]?.includes(index)) ?? 'none'
-}
+import { markFor } from './marks.ts'
 
 export function ArrayView({ step }: { step: Step }) {
   const values = step.data as number[]
@@ -30,5 +24,3 @@ export function ArrayView({ step }: { step: Step }) {
     </div>
   )
 }
-
-export const ARRAY_LEGEND = ['compare', 'swap', 'sorted', 'found', 'pivot', 'min', 'write', 'range']

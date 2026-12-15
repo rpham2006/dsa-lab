@@ -18,10 +18,16 @@ export interface AlgorithmInfo {
   time: string
   space: string
   default_input: Record<string, unknown>
+  ops: Record<string, boolean> | null
 }
 
 export interface RunResult {
   algorithm: string
   kind: string
   steps: Step[]
+}
+
+export interface TreeData {
+  root: number | null
+  nodes: { id: number; value: number; left: number | null; right: number | null }[]
 }

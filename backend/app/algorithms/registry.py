@@ -4,8 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from . import searching, sorting
-from .inputs import parse_target, parse_values
+from . import hashing, linear, searching, sorting, trees
+from .inputs import parse_ops, parse_target, parse_values
 from .trace import Recorder
 
 
@@ -21,12 +21,13 @@ class Algorithm:
     space: str
     default_input: dict[str, Any]
     run: Callable[[Any], list[dict[str, Any]]]
+    ops: dict[str, bool] | None = None  # operation name -> takes a value (structures only)
 
     def info(self) -> dict[str, Any]:
         return {
             "id": self.id, "name": self.name, "topic": self.topic, "kind": self.kind,
             "input_kind": self.input_kind, "description": self.description,
-            "time": self.time, "space": self.space, "default_input": self.default_input,
+            "time": self.time, "space": self.space, "default_input": self.default_input, "ops": self.ops,
         }
 
 
@@ -44,6 +45,25 @@ def search_runner(trace: Callable[[list[int], int, Recorder], None]) -> Callable
         trace(parse_values(params), parse_target(params), rec)
         return rec.steps
     return run
+
+
+def ops_runner(kind: str, allowed: dict[str, bool],
+               trace: Callable[[list[tuple[str, int | None]], Recorder], None]) -> Callable[[Any], list[dict[str, Any]]]:
+    def run(params: Any) -> list[dict[str, Any]]:
+        rec = Recorder(kind)
+        trace(parse_ops(params, allowed), rec)
+        return rec.steps
+    return run
+
+
+def structure(id: str, name: str, kind: str, description: str, time: str, space: str,
+              allowed: dict[str, bool], default_ops: list[dict[str, Any]], trace: Callable) -> Algorithm:
+    return Algorithm(id, name, "Data structures", kind, "ops", description, time, space,
+                     {"ops": default_ops}, ops_runner(kind, allowed, trace), allowed)
+
+
+def v(op: str, value: int) -> dict[str, Any]:
+    return {"op": op, "value": value}
 
 
 UNSORTED = {"values": [5, 2, 9, 1, 7, 3]}
@@ -71,4 +91,40 @@ ALGORITHMS: dict[str, Algorithm] = {a.id: a for a in [
     Algorithm("binary-search", "Binary search", "Searching", "array", "search",
               "On sorted data, look at the middle and throw away the half that cannot hold the answer.",
               "O(log n)", "O(1)", SORTED, search_runner(searching.binary_search)),
+    structure("linked-list", "Linked list", "list",
+              "A chain of boxes where each box points to the next. Easy to insert, but you must walk to find anything.",
+              "Insert at head O(1); find or delete O(n)", "O(n)",
+              {"insert_head": True, "insert_tail": True, "find": True, "delete": True},
+              [v("insert_tail", 4), v("insert_tail", 9), v("insert_head", 1), {"op": "find", "value": 9}, {"op": "delete", "value": 4}],
+              linear.linked_list),
+    structure("stack", "Stack", "stack",
+              "Last in, first out, like a pile of plates. You only touch the top.",
+              "Push, pop and peek are O(1)", "O(n)",
+              {"push": True, "pop": False, "peek": False},
+              [v("push", 3), v("push", 8), v("push", 5), {"op": "peek"}, {"op": "pop"}, {"op": "pop"}],
+              linear.stack),
+    structure("queue", "Queue", "queue",
+              "First in, first out, like a line at a shop. Join at the back, leave from the front.",
+              "Enqueue, dequeue and peek are O(1)", "O(n)",
+              {"enqueue": True, "dequeue": False, "peek": False},
+              [v("enqueue", 3), v("enqueue", 8), v("enqueue", 5), {"op": "peek"}, {"op": "dequeue"}, {"op": "dequeue"}],
+              linear.queue),
+    structure("hash-table", "Hash table", "hash",
+              "Turn a value into a bucket number so you can jump straight to where it lives. Clashes share a chain.",
+              "Insert, find and delete are O(1) on average, O(n) worst", "O(n)",
+              {"insert": True, "find": True, "delete": True},
+              [v("insert", 10), v("insert", 17), v("insert", 3), v("insert", 24), {"op": "find", "value": 17}, {"op": "delete", "value": 3}],
+              hashing.hash_table),
+    structure("binary-search-tree", "Binary search tree", "tree",
+              "Each node has smaller values on its left and bigger values on its right, so searching halves the work.",
+              "O(log n) when balanced, O(n) worst", "O(n)",
+              {"insert": True, "find": True, "delete": True},
+              [v("insert", 50), v("insert", 30), v("insert", 70), v("insert", 20), v("insert", 40), {"op": "find", "value": 40}, {"op": "delete", "value": 30}],
+              trees.binary_search_tree),
+    structure("min-heap", "Min-heap", "heap",
+              "A tree stored in an array where every parent is no bigger than its children, so the smallest is always on top.",
+              "Insert and remove-smallest are O(log n)", "O(n)",
+              {"insert": True, "extract_min": False},
+              [v("insert", 7), v("insert", 3), v("insert", 9), v("insert", 1), {"op": "extract_min"}],
+              trees.min_heap),
 ]}

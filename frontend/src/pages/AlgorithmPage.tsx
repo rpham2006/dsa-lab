@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { runAlgorithm } from '../api.ts'
 import { useAlgorithms } from '../AlgorithmsContext.tsx'
 import { ArrayInput } from '../components/ArrayInput.tsx'
+import { OpsInput } from '../components/OpsInput.tsx'
 import { Player } from '../components/Player.tsx'
 import type { AlgorithmInfo, Step } from '../types.ts'
 
@@ -50,7 +51,11 @@ function Runner({ algorithm }: { algorithm: AlgorithmInfo }) {
       <h1>{algorithm.name}</h1>
       <p className="lead">{algorithm.description}</p>
       <p className="facts">Time: {algorithm.time} · Extra space: {algorithm.space}</p>
-      <ArrayInput algorithm={algorithm} busy={busy} onRun={run} />
+      {algorithm.input_kind === 'ops' ? (
+        <OpsInput algorithm={algorithm} busy={busy} onRun={run} />
+      ) : (
+        <ArrayInput algorithm={algorithm} busy={busy} onRun={run} />
+      )}
       {error && <p role="alert" className="error">{error}</p>}
       {steps && <Player key={runId} steps={steps} />}
     </div>
