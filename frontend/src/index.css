@@ -153,3 +153,6 @@ table.progress { width: 100%; border-collapse: collapse; background: var(--panel
 .badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.75rem; background: var(--sorted); color: #fff; }
 .weak li { margin: 0.2rem 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.tabs { display: flex; gap: 0.5rem; margin: 1rem 0; border-bottom: 1px solid var(--line); }
+.tabs a { padding: 0.5rem 1rem; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; }
+.tabs a[aria-current] { color: inherit; font-weight: 600; border-bottom-color: currentColor; }
