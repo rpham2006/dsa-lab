@@ -1,0 +1,27 @@
+export type Id = number | string
+
+export interface Step {
+  kind: string
+  data: unknown
+  focus: Id[]
+  marks: Record<string, Id[]>
+  note: string
+}
+
+export interface AlgorithmInfo {
+  id: string
+  name: string
+  topic: string
+  kind: string
+  input_kind: string
+  description: string
+  time: string
+  space: string
+  default_input: Record<string, unknown>
+}
+
+export interface RunResult {
+  algorithm: string
+  kind: string
+  steps: Step[]
+}
