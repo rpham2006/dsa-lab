@@ -9,7 +9,7 @@ export function Home() {
   const [params] = useSearchParams()
   if (loading) return <p>Loading…</p>
   if (error) return <p role="alert" className="error">{error}</p>
-  const structures = params.get('tab') === 'structures'
+  const structures = params.get('tab') !== 'algorithms'
   const shown = algorithms.filter((a) => (a.topic === STRUCTURES) === structures)
   const topics = [...new Set(shown.map((a) => a.topic))]
   return (
@@ -17,8 +17,8 @@ export function Home() {
       <h1>Learn algorithms by watching them run</h1>
       <p className="lead">Pick one, type your own numbers, and step through it one move at a time.</p>
       <nav className="tabs" aria-label="Topics">
-        <Link to="/" aria-current={structures ? undefined : 'page'}>Algorithms</Link>
-        <Link to="/?tab=structures" aria-current={structures ? 'page' : undefined}>Data structures</Link>
+        <Link to="/" aria-current={structures ? 'page' : undefined}>Data structures</Link>
+        <Link to="/?tab=algorithms" aria-current={structures ? undefined : 'page'}>Algorithms</Link>
       </nav>
       {topics.map((topic) => (
         <section key={topic} aria-label={topic}>
