@@ -19,6 +19,7 @@ export async function request<T>(path: string, init: { method?: string; body?: u
     const body = await response.json().catch(() => ({}))
     throw new ApiError(response.status, typeof body.detail === 'string' ? body.detail : 'Something went wrong. Please try again.')
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -26,3 +27,14 @@ export const listAlgorithms = () => request<AlgorithmInfo[]>('/api/algorithms')
 
 export const runAlgorithm = (id: string, input: unknown) =>
   request<RunResult>(`/api/algorithms/${id}/run`, { method: 'POST', body: { input } })
+
+export interface User {
+  email: string
+}
+
+export const fetchMe = () => request<{ user: User | null }>('/api/auth/me')
+
+export const sendCredentials = (mode: 'login' | 'register', email: string, password: string) =>
+  request<{ user: User }>(`/api/auth/${mode}`, { method: 'POST', body: { email, password } })
+
+export const sendLogout = () => request<void>('/api/auth/logout', { method: 'POST' })
