@@ -2,7 +2,9 @@
 
 A website that teaches data structures and algorithms. Watch an algorithm run one step at a time, answer "what happens next?" quizzes, and save your progress to an account.
 
-Work in progress.
+**Live demo:** https://dsa-lab-8vgr.onrender.com (free hosting: the first visit after a quiet spell takes about a minute to wake up).
+
+**Built with:** FastAPI, SQLAlchemy, Alembic, Postgres, React, TypeScript, Vite. See `DESIGN.md` for the main design decisions.
 
 ## Run it locally
 
